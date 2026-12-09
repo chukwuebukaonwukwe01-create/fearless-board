@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fearless Board</title>
+  <meta name="description" content="A draft organizer for League of Legends coaches: pro draft order, Fearless locks and best-of series tracking.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span>Fearless Board</div>
+    <div class="scoreboard" id="scoreboard" aria-live="polite"></div>
+    <div class="top-actions">
+      <button class="btn ghost" id="btn-settings" type="button">Series settings</button>
+      <button class="btn ghost" id="btn-share" type="button">Copy share link</button>
+      <button class="btn ghost danger" id="btn-new" type="button">New series</button>
+    </div>
+  </header>
+
+  <div class="gamebar" id="gamebar"></div>
+  <div class="banner" id="banner" role="status" aria-live="polite"></div>
+
+  <main class="board">
+    <section class="side side-blue" id="side-blue" aria-label="Blue side"></section>
+
+    <section class="center" aria-label="Champion select">
+      <div class="controls">
+        <input id="search" type="search" placeholder="Search champions…" autocomplete="off" aria-label="Search champions">
+        <div class="chips" id="roles" role="group" aria-label="Filter by role"></div>
+      </div>
+      <div class="grid" id="grid"></div>
+      <div class="actions">
+        <button class="btn" id="btn-skip" type="button">Skip ban</button>
+        <button class="btn" id="btn-undo" type="button">Undo <kbd>Ctrl Z</kbd></button>
+        <button class="btn ghost" id="btn-reset" type="button">Reset this game</button>
+      </div>
+    </section>
+
+    <section class="side side-red" id="side-red" aria-label="Red side"></section>
+  </main>
+
+  <section class="pool" id="pool" aria-label="Used champions across the series"></section>
+
+  <dialog id="dlg-settings">
+    <form method="dialog" id="form-settings">
+      <h2>Series settings</h2>
+      <label>Team A name <input name="teamA" maxlength="30"></label>
+      <label>Team B name <input name="teamB" maxlength="30"></label>
+      <label>Series length
+        <select name="bestOf"><option value="1">Best of 1</option><option value="3">Best of 3</option><option value="5">Best of 5</option></select>
+      </label>
+      <label>Fearless rule
+        <select name="fearless">
+          <option value="both">Both teams (picks locked for everyone)</option>
+          <option value="own">Own picks only (each team locks its own)</option>
+          <option value="off">Off (standard draft)</option>
+        </select>
+      </label>
+      <menu><button class="btn ghost" value="cancel">Cancel</button><button class="btn primary" value="save">Save</button></menu>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+node_modules/
+.DS_Store
+*.log
+
+# GRID hackathon data is licensed for local use only. NEVER commit or deploy it
+# (or anything derived from it). See the official starter repo's LICENSE.
+*.zst
+*.jsonl
+*.jsonl.zst
+grid-data/
+stl-hackathon-2026-grid-starter/
+scout-cache/
