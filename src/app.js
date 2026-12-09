@@ -388,7 +388,7 @@ async function boot() {
   state.source = data.source;
   if (data.source === 'fallback') toast('Offline: using the built-in champion list (no icons)');
 
-  const scout = await loadScout({ championIds: data.list.map((c) => c.id) });
+  const scout = await loadScout({ champions: data.list });
   state.scout.source = scout.source;
   state.scout.profiles = scout.teams;
   let remembered = {};
@@ -398,7 +398,7 @@ async function boot() {
     A: known.has(remembered.A) ? remembered.A : scout.teams[0]?.id ?? null,
     B: known.has(remembered.B) ? remembered.B : scout.teams[1]?.id ?? null,
   };
-  if (scout.source === 'grid-local') toast('Scout: using local GRID data');
+  if (scout.source === 'grid-local') toast(scout.unmatched ? `Scout: local data loaded (${scout.unmatched} picks had unrecognised champion names)` : 'Scout: using local GRID data');
   render();
 }
 

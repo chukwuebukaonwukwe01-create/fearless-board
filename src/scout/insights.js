@@ -14,7 +14,12 @@ export function validateProfiles(data) {
     const clean = (obj) => Object.fromEntries(Object.entries(obj || {}).filter(([k, v]) => typeof k === 'string' && Number.isInteger(v) && v > 0));
     return { id: t.id, name: t.name.slice(0, 40), games: t.games, picks: clean(t.picks), bans: clean(t.bans) };
   });
-  return { source: data.source === 'grid-local' ? 'grid-local' : 'demo', generatedAt: data.generatedAt || null, teams };
+  return {
+    source: data.source === 'grid-local' ? 'grid-local' : 'demo',
+    keyedBy: data.keyedBy === 'name' ? 'name' : 'id',
+    generatedAt: data.generatedAt || null,
+    teams,
+  };
 }
 
 // For one team in the current game of a series.

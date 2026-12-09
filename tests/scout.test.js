@@ -77,7 +77,7 @@ test('champions already taken this game are reported separately, not as availabl
 
 test('loadScout falls back to demo data when no local server is reachable', async () => {
   const failing = async () => { throw new Error('ECONNREFUSED'); };
-  const data = await loadScout({ championIds: ids, fetchImpl: failing });
+  const data = await loadScout({ champions: ids.map((id) => ({ id, name: id })), fetchImpl: failing });
   assert.equal(data.source, 'demo');
   assert.equal(data.teams.length, 6);
 });
@@ -85,14 +85,14 @@ test('loadScout falls back to demo data when no local server is reachable', asyn
 test('loadScout uses a local server when it answers with valid profiles', async () => {
   const body = { source: 'grid-local', teams: [{ id: 'g1', name: 'Real Team', games: 12, picks: { c01: 4 }, bans: {} }] };
   const fetchImpl = async () => ({ ok: true, json: async () => body });
-  const data = await loadScout({ championIds: ids, fetchImpl });
+  const data = await loadScout({ champions: ids.map((id) => ({ id, name: id })), fetchImpl });
   assert.equal(data.source, 'grid-local');
   assert.equal(data.teams[0].name, 'Real Team');
 });
 
 test('loadScout ignores a local server that returns garbage', async () => {
   const fetchImpl = async () => ({ ok: true, json: async () => ({ nope: true }) });
-  const data = await loadScout({ championIds: ids, fetchImpl });
+  const data = await loadScout({ champions: ids.map((id) => ({ id, name: id })), fetchImpl });
   assert.equal(data.source, 'demo');
 });
 
