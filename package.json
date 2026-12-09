@@ -7,6 +7,7 @@
   "private": true,
   "scripts": {
     "start": "node scripts/serve.mjs",
+    "scout": "node scripts/scout-server.mjs",
     "test": "node --test tests/*.test.js"
   },
   "engines": {

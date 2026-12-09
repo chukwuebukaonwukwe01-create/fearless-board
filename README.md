@@ -15,6 +15,23 @@ Coaches run Fearless series out of spreadsheets: which champions are burned for 
 - Search and role filters, autosave, responsive layout, keyboard focus states.
 - Champion names, roles and icons load live from Riot's public Data Dragon, so new champions appear automatically. Offline, it falls back to a built-in list.
 
+## Scout mode
+
+Scout answers the question coaches ask during a Fearless series: *"Which of this team's usual picks are still available, and how much of their pool has Fearless burned?"*
+
+- **Fearless pressure**: the share of a team's usual picks (weighted by how often they play them) that are now locked.
+- **Comfort picks still available** and **burned for this team**, each with pick counts and the sample size behind them.
+- **Pick-count badges** on the champion grid for the team currently on the clock.
+
+**Data and licensing.** GRID match data from the official hackathon starter repo is licensed for local use during the hackathon only, so *no GRID data, and nothing derived from it, is stored in this repository or served by the public site*. The hosted app ships **randomly generated demo profiles** (clearly labelled "Demo data") so the feature can be tried by anyone. Real data is read only on your own computer:
+
+```bash
+npm run scout      # local server on 127.0.0.1:8787, serves scout-cache/profiles.json (git-ignored)
+npm start          # the app auto-detects the local server and switches from demo to local data
+```
+
+The server only allows the app's own origins (CORS allow-list) and is not reachable from other machines.
+
 ## Run it
 
 Requires Node 20+. There are no dependencies and no build step.

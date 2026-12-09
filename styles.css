@@ -146,6 +146,29 @@ kbd { font: 11px var(--body); background: rgba(255,255,255,.08); border-radius: 
 .pool .mini b { position: absolute; bottom: 0; right: 0; font: 700 10px var(--display); background: rgba(0,0,0,.8); padding: 0 4px; border-top-left-radius: 4px; }
 .pool .none { color: var(--muted); font-size: 12px; }
 
+.pool[hidden] { display: none; }
+.scout { margin-bottom: 12px; }
+.scout .scout-note { grid-column: 1 / -1; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; color: var(--muted); font-size: 12px; }
+.scout .scout-note strong { font: 700 16px var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--text); }
+.scout .badge { border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; font-size: 11px; }
+.scout .badge.demo { border-color: var(--gold); color: var(--gold); }
+.scout .badge.local { border-color: var(--ok); color: var(--ok); }
+.scout .card.acting { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold) inset; }
+.scout .scout-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+.scout .scout-head h4 { margin: 0; }
+.scout select { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; color: var(--text); max-width: 100%; }
+.scout .meter { height: 8px; border-radius: 999px; background: #0e1422; border: 1px solid var(--line); overflow: hidden; margin: 6px 0 4px; }
+.scout .meter > span { display: block; height: 100%; background: linear-gradient(90deg, var(--gold), var(--red)); }
+.scout .stat { font-size: 13px; }
+.scout .stat b { font: 700 20px var(--display); letter-spacing: .03em; }
+.scout .warn { color: var(--gold); font-size: 12px; margin-top: 6px; }
+.scout .mini.burnt img { filter: grayscale(1) brightness(.55); }
+.scout .mini.burnt { opacity: .8; }
+.champ .cnt {
+  position: absolute; left: 4px; top: 4px; font: 700 10px var(--display); letter-spacing: .04em;
+  padding: 2px 5px; border-radius: 4px; background: rgba(11, 15, 23, .85); color: var(--ok);
+}
+
 dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 14px; padding: 22px; width: min(420px, 92vw); }
 dialog::backdrop { background: rgba(0, 0, 0, .6); }
 dialog h2 { margin: 0 0 14px; font: 700 24px var(--display); letter-spacing: .06em; text-transform: uppercase; }

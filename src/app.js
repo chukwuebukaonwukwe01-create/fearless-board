@@ -4,13 +4,19 @@ import {
 } from './engine.js';
 import { encodeSeries, decodeSeries } from './share.js';
 import { loadChampions, ROLE_FILTERS } from './champions.js';
+import { loadScout } from './scout/client.js';
+import { teamInsights } from './scout/insights.js';
 
 const STORE_KEY = 'fearless-board:v1';
+const SCOUT_KEY = 'fearless-board:scout';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const initials = (name) => name.replace(/[^A-Za-z ]/g, '').split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || '?';
 
-const state = { series: null, viewIndex: 0, champs: [], byId: new Map(), search: '', role: null, source: 'live' };
+const state = {
+  series: null, viewIndex: 0, champs: [], byId: new Map(), search: '', role: null, source: 'live',
+  scout: { source: 'demo', profiles: [], sel: { A: null, B: null } },
+};
 
 // ---------- persistence ----------
 function save() {
@@ -168,6 +174,8 @@ function renderGrid() {
   const q = state.search.trim().toLowerCase();
   const locksA = lockedFor(s, gi, 'A');
   const locksB = lockedFor(s, gi, 'B');
+  const actingStep = live ? nextStep(s) : null;
+  const actingProfile = actingStep ? profileFor(actingStep.team) : null;
 
   const items = state.champs.filter((c) => (!q || c.name.toLowerCase().includes(q)) && (!state.role || c.roles.includes(state.role)));
   const grid = $('grid');
@@ -183,7 +191,9 @@ function renderGrid() {
     else if (lock) tag = `<span class="tag" title="Picked in game ${lock.game}">G${lock.game} lock</span>`;
     const media = c.icon ? `<img src="${esc(c.icon)}" alt="" loading="lazy" data-initials="${esc(initials(c.name))}">` : `<span class="ph">${esc(initials(c.name))}</span>`;
     const title = used ? `${c.name} · ${used.type === 'ban' ? 'banned' : 'picked'} this game` : lock ? `${c.name} · picked in game ${lock.game}` : c.name;
-    return `<button type="button" class="champ" data-id="${esc(c.id)}" title="${esc(title)}" ${verdict.ok ? '' : 'disabled'}>${media}<span class="cn">${esc(c.name)}</span>${tag}</button>`;
+    const times = actingProfile && !used && !lock ? actingProfile.picks[c.id] : 0;
+    const cnt = times ? `<span class="cnt" title="${esc(actingProfile.name)} picked this ${times} times in ${actingProfile.games} games">×${times}</span>` : '';
+    return `<button type="button" class="champ" data-id="${esc(c.id)}" title="${esc(title)}" ${verdict.ok ? '' : 'disabled'}>${media}<span class="cn">${esc(c.name)}</span>${tag}${cnt}</button>`;
   }).join('');
   grid.scrollTop = scrollTop;
 }
@@ -210,6 +220,58 @@ function renderPool() {
     </div>`).join('');
 }
 
+// ---------- scouting ----------
+function profileFor(team) {
+  const id = state.scout.sel[team];
+  return state.scout.profiles.find((p) => p.id === id) || null;
+}
+
+function saveScoutSelection() {
+  try { localStorage.setItem(SCOUT_KEY, JSON.stringify(state.scout.sel)); } catch { /* ignore */ }
+}
+
+function renderScout() {
+  const el = $('scout');
+  const sc = state.scout;
+  if (sc.profiles.length === 0) { el.hidden = true; return; }
+  el.hidden = false;
+
+  const s = state.series;
+  const live = state.viewIndex === lastGameIndex(s);
+  const step = live ? nextStep(s) : null;
+  const badge = sc.source === 'demo'
+    ? '<span class="badge demo">Demo data · randomly generated, not real matches</span>'
+    : `<span class="badge local">Local GRID data · ${sc.profiles.length} teams · stays on this computer</span>`;
+
+  const card = (team) => {
+    const profile = profileFor(team);
+    const options = ['<option value="">Choose a team profile…</option>']
+      .concat(sc.profiles.map((p) => `<option value="${esc(p.id)}" ${profile && profile.id === p.id ? 'selected' : ''}>${esc(p.name)}</option>`)).join('');
+    const head = `<div class="scout-head"><h4>${esc(teamName(team))}</h4><select data-scout-team="${team}" aria-label="Scouting profile for ${esc(teamName(team))}">${options}</select></div>`;
+    const acting = step && step.team === team ? ' acting' : '';
+    if (!profile) return `<div class="card${acting}">${head}<p class="none">Pick a profile to see which of this team's usual champions are still available.</p></div>`;
+
+    const ins = teamInsights(profile, s, team);
+    const pct = Math.round(ins.burnedShare * 100);
+    const mini = (r, cls = '') => `<span class="mini ${cls}" title="${esc(champ(r.championId).name)} · picked in ${r.count} of ${profile.games} games${r.game ? ` · burned in game ${r.game}` : ''}">${thumb(r.championId)}<b>×${r.count}</b></span>`;
+    const fearlessLine = s.fearless === 'off'
+      ? 'Fearless is off: nothing is burned.'
+      : `<b>${pct}%</b> of their usual picks are burned by Fearless`;
+
+    return `<div class="card${acting}">${head}
+      <div class="stat">${fearlessLine}</div>
+      <div class="meter" role="img" aria-label="${pct} percent of usual picks burned"><span style="width:${pct}%"></span></div>
+      <div class="label">Comfort picks still available (${ins.availableTotal})</div>
+      <div class="row">${ins.available.map((r) => mini(r)).join('') || '<span class="none">None of their usual picks are available.</span>'}</div>
+      <div class="label">Burned for this team (${ins.burnedTotal})</div>
+      <div class="row">${ins.burned.map((r) => mini(r, 'burnt')).join('') || '<span class="none">Nothing burned yet.</span>'}</div>
+      ${profile.games < 10 ? `<div class="warn">Small sample: only ${profile.games} games. Treat these counts with care.</div>` : `<div class="none" style="margin-top:8px">Based on ${profile.games} games.</div>`}
+    </div>`;
+  };
+
+  el.innerHTML = `<div class="scout-note"><strong>Scout</strong>${badge}<span>Counts show how often a team picked a champion across the sample.</span></div>${card('A')}${card('B')}`;
+}
+
 function render() {
   renderTop();
   renderGameBar();
@@ -217,6 +279,7 @@ function render() {
   renderSides();
   renderGrid();
   renderActions();
+  renderScout();
   renderPool();
 }
 
@@ -246,6 +309,14 @@ $('roles').addEventListener('click', (e) => {
   state.role = state.role === chip.dataset.role ? null : chip.dataset.role;
   renderRoles();
   renderGrid();
+});
+
+$('scout').addEventListener('change', (e) => {
+  const select = e.target.closest('select[data-scout-team]');
+  if (!select) return;
+  state.scout.sel[select.dataset.scoutTeam] = select.value || null;
+  saveScoutSelection();
+  render();
 });
 
 $('search').addEventListener('input', (e) => { state.search = e.target.value; renderGrid(); });
@@ -316,6 +387,18 @@ async function boot() {
   state.byId = new Map(data.list.map((c) => [c.id, c]));
   state.source = data.source;
   if (data.source === 'fallback') toast('Offline: using the built-in champion list (no icons)');
+
+  const scout = await loadScout({ championIds: data.list.map((c) => c.id) });
+  state.scout.source = scout.source;
+  state.scout.profiles = scout.teams;
+  let remembered = {};
+  try { remembered = JSON.parse(localStorage.getItem(SCOUT_KEY) || '{}'); } catch { /* ignore */ }
+  const known = new Set(scout.teams.map((t) => t.id));
+  state.scout.sel = {
+    A: known.has(remembered.A) ? remembered.A : scout.teams[0]?.id ?? null,
+    B: known.has(remembered.B) ? remembered.B : scout.teams[1]?.id ?? null,
+  };
+  if (scout.source === 'grid-local') toast('Scout: using local GRID data');
   render();
 }
 
