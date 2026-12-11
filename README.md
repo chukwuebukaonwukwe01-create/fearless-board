@@ -28,6 +28,7 @@ Scout answers the question coaches ask during a Fearless series: *"Which of this
 ```bash
 # 1. clone the official starter repo OUTSIDE this project, then build profiles from its meta/ tables
 npm run import -- /path/to/stl-hackathon-2026-grid-starter   # writes scout-cache/profiles.json (git-ignored)
+npm run bans -- /path/to/stl-hackathon-2026-grid-starter   # optional: adds ban counts by streaming the League feeds
 npm run scout      # local server on 127.0.0.1:8787, serves scout-cache/profiles.json (git-ignored)
 npm start          # the app auto-detects the local server and switches from demo to local data
 ```
