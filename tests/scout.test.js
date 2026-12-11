@@ -123,3 +123,15 @@ test('scout server serves profiles locally, with CORS only for allowed origins',
     } finally { missing.close(); }
   } finally { server.close(); }
 });
+
+test('teamInsights lists top bans and flags ones already used this game', () => {
+  const ids = Array.from({ length: 30 }, (_, i) => `c${String(i).padStart(2, '0')}`);
+  const s = createSeries({ format: 'bo1', fearless: 'off' });
+  const s2 = act(s, 'c01');
+  const profile = { id: 't', name: 'T', games: 10, picks: { c05: 3 }, bans: { c01: 7, c02: 9, c03: 2 } };
+  const r = teamInsights(profile, s2, 'A');
+  assert.deepEqual(r.topBans.map((b) => b.championId), ['c02', 'c01', 'c03']);
+  assert.equal(r.topBans.find((b) => b.championId === 'c01').taken, true);
+  assert.equal(r.topBansTotal, 3);
+  void ids;
+});

@@ -265,6 +265,8 @@ function renderScout() {
       <div class="row">${ins.available.map((r) => mini(r)).join('') || '<span class="none">None of their usual picks are available.</span>'}</div>
       <div class="label">Burned for this team (${ins.burnedTotal})</div>
       <div class="row">${ins.burned.map((r) => mini(r, 'burnt')).join('') || '<span class="none">Nothing burned yet.</span>'}</div>
+      ${ins.topBansTotal ? `<div class="label">Usually bans (${ins.topBansTotal} different)</div>
+      <div class="row">${ins.topBans.map((r) => `<span class="mini ${r.taken ? 'burnt' : ''}" title="${esc(champ(r.championId).name)} · banned in ${r.count} of ${profile.games} games${r.taken ? ' · already picked or banned this game' : ''}">${thumb(r.championId)}<b>×${r.count}</b></span>`).join('')}</div>` : ''}
       ${profile.games < 10 ? `<div class="warn">Small sample: only ${profile.games} games. Treat these counts with care.</div>` : `<div class="none" style="margin-top:8px">Based on ${profile.games} games.</div>`}
     </div>`;
   };

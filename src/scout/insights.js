@@ -42,6 +42,10 @@ export function teamInsights(profile, series, team, { limit = 8 } = {}) {
     else available.push(row);
   }
 
+  const topBans = Object.entries(profile.bans || {})
+    .map(([championId, count]) => ({ championId, count, taken: takenNow.has(championId) }))
+    .sort((a, b) => b.count - a.count || a.championId.localeCompare(b.championId));
+
   const totalPicks = rows.reduce((sum, r) => sum + r.count, 0);
   const burnedPicks = burned.reduce((sum, r) => sum + r.count, 0);
   return {
@@ -53,5 +57,7 @@ export function teamInsights(profile, series, team, { limit = 8 } = {}) {
     burned: burned.slice(0, limit),
     burnedTotal: burned.length,
     takenThisGame,
+    topBans: topBans.slice(0, limit),
+    topBansTotal: topBans.length,
   };
 }
