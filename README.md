@@ -60,7 +60,18 @@ The engine is a set of pure functions: every action returns a new series object.
 
 ## Built with JetBrains tools
 
-> Fill this in before submitting: which JetBrains IDE you used (WebStorm / IntelliJ), how JetBrains Air and Junie helped, and commit your `.idea` / `.junie` / `.air` folders as supporting evidence.
+Fearless Board was developed and verified in **WebStorm**, with **JetBrains Air** and **Junie** used for AI-assisted changes.
+
+- **WebStorm: testing.** The 38 unit tests (draft engine, share links, scout insights, importers, static-path rules) run from WebStorm's built-in Node test runner, launched from the `test` script gutter icon in `package.json`.
+- **WebStorm: debugging.** The draft engine was stepped through with WebStorm's debugger. A breakpoint inside `playGame()` in `tests/engine.test.js` paused the run so the draft state and `DRAFT_ORDER` (20 steps) could be inspected in the Variables panel.
+- **WebStorm: run configurations and terminal.** `npm start` (the app) and `npm run scout` (the local data server) were run from WebStorm, and its terminal was used to run the local GRID importers (`npm run import`, `npm run bans`).
+- **WebStorm: a real bug found on Windows.** Running the app in WebStorm on a Windows laptop showed a blank page: the dev server's `src/` allow-check compared a path against `src/`, but Windows paths use `src\`, so every module returned 404. The cause was found from the browser console and the fix was moved into `scripts/static-path.mjs`, with tests that exercise Windows path rules (`path.win32`).
+- **JetBrains Air + Junie.** Junie (via the Air agent panel) was asked to add a "Loading champions..." state to the champion grid so the page no longer looks empty while the champion list loads. Its diff was reviewed before it was kept, the tests were re-run, and it was committed as *"Show a loading message while champions load (made with Junie)"*.
+- **WebStorm Git tools.** Review of changes, commit and push to GitHub were done from WebStorm's Commit window.
+
+## What was built with AI assistance
+
+Parts of this project were written with Claude (Anthropic) as a coding assistant, then tested and run by the author in WebStorm. The loading-state change was made with Junie.
 
 ## Roadmap
 
