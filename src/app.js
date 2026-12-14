@@ -14,7 +14,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const initials = (name) => name.replace(/[^A-Za-z ]/g, '').split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || '?';
 
 const state = {
-  series: null, viewIndex: 0, champs: [], byId: new Map(), search: '', role: null, source: 'live',
+  series: null, viewIndex: 0, champs: [], champsLoaded: false, byId: new Map(), search: '', role: null, source: 'live',
   scout: { source: 'demo', profiles: [], sel: { A: null, B: null } },
 };
 
@@ -180,7 +180,10 @@ function renderGrid() {
   const items = state.champs.filter((c) => (!q || c.name.toLowerCase().includes(q)) && (!state.role || c.roles.includes(state.role)));
   const grid = $('grid');
   const scrollTop = grid.scrollTop; // re-rendering must not throw the coach back to the top of the list
-  if (items.length === 0) { grid.innerHTML = '<div class="empty">No champions match.</div>'; return; }
+  if (items.length === 0) {
+    grid.innerHTML = state.champsLoaded ? '<div class="empty">No champions match.</div>' : '<div class="empty">Loading champions…</div>';
+    return;
+  }
 
   grid.innerHTML = items.map((c) => {
     const used = game.actions.find((a) => a.championId === c.id);
@@ -388,6 +391,8 @@ async function boot() {
   state.champs = data.list;
   state.byId = new Map(data.list.map((c) => [c.id, c]));
   state.source = data.source;
+  state.champsLoaded = true;
+  renderGrid();
   if (data.source === 'fallback') toast('Offline: using the built-in champion list (no icons)');
 
   const scout = await loadScout({ champions: data.list });
